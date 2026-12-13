@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Билеты">
+<meta name="theme-color" content="#6fc1fd">
+<meta name="robots" content="noindex,nofollow">
+<title>Мои билеты</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#1b1b1b;--mute:#8e8e8e;--blue:#0596fa;--panel:#eee;--line:#e2e2e2;--card:#f5f4f2;--white:#fff;
+  color-scheme:light;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+html{
+  scroll-padding-top:env(safe-area-inset-top,0px);
+  background:#fff linear-gradient(180deg,#6fc1fd 0,#fff 125px) no-repeat;
+  overscroll-behavior-y: none;
+}
+*{box-sizing:border-box;margin:0}
+body{
+  max-width:393px;margin:0 auto;padding-bottom:40px;color:var(--ink);
+  font-family:Inter,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.pull-btn-wrapper {
+  position: fixed;
+  top: -70px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1000;
+  transition: top 0.3s cubic-bezier(0.25, 0.1, 0.25, 1);
+  width: 100%;
+  max-width: 393px;
+  display: flex;
+  justify-content: center;
+  padding: 10px;
+  pointer-events: none;
+}
+.pull-btn-wrapper.visible { top: 10px; pointer-events: auto; }
+.btn-inner {
+  width: 200px; height: 44px; border-radius: 22px;
+  background: var(--ink); color: var(--white);
+  font-size: 15px; font-weight: 600;
+  border: none; outline: none; cursor: pointer;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+  transition: background 0.2s, transform 0.1s;
+  font-family: inherit;
+}
+.btn-inner:active { transform: scale(0.96); background: #333; }
+
+.edit-target[contenteditable="true"] {
+  outline: 2px dashed var(--blue);
+  outline-offset: 3px;
+  background: rgba(5, 150, 250, 0.08);
+  border-radius: 4px;
+  cursor: text;
+  user-select: text;
+  -webkit-user-select: text;
+}
+.edit-target:focus { outline: 2px dashed var(--blue) !important; }
+
+.top{position:relative;height:48px;padding-top:17px;text-align:center}
+.top h1{font-size:16px;line-height:17px;font-weight:600}
+.top p{font-size:13px;line-height:14px;color:var(--mute)}
+.ib{position:absolute;top:21px;width:24px;height:24px;fill:none;stroke:var(--ink);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.ib.l{left:15px}.ib.r{right:15px}
+
+.card{margin:24px 31px 0}
+.blue{
+  position:relative;overflow:hidden;height:137px;border-radius:28px 28px 0 0;background:var(--blue);
+  display:flex;align-items:center;justify-content:center;color:#fff;font-size:24px;font-weight:700;
+}
+.blue::after{
+  content:"";position:absolute;left:0;right:0;bottom:-2px;height:8px;
+  background:radial-gradient(circle at 50% 50%,#fff 4px,transparent 4.6px) -16.5px 0/33px 8px repeat-x;
+}
+.panel{position:relative;height:306px;border-radius:0 0 34px 34px;background:var(--panel);text-align:center}
+.panel h2{position:absolute;left:0;right:0;top:72px;font-size:19px;line-height:26px;font-weight:700}
+.timer{position:absolute;left:0;right:0;top:108px;display:flex;justify-content:center;align-items:flex-start;gap:10px}
+
+/* Обновленный стиль цифр */
+.d{
+  width:38px;height:58px;border-radius:16px;background:var(--white);
+  font-family:Inter,-apple-system,sans-serif;
+  font-weight:700;
+  font-size:34px;
+  line-height:58px;
+  text-align:center;
+  font-variant-numeric: tabular-nums; /* Чтобы цифры не прыгали */
+  outline: none; overflow: hidden; padding: 0; white-space: nowrap; color: #1b1b1b;
+}
+.d[contenteditable="true"] { 
+  outline-offset: 2px; 
+  border-radius: 16px; 
+}
+.pair{display:flex;gap:6px}
+.grp{display:flex;flex-direction:column;align-items:center}
+.sep{
+  height:58px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:9px;margin:0 2px;
+}
+.sep i{width:6px;height:6px;border-radius:50%;background:var(--ink)}
+.grp small{display:block;font-size:14px;line-height:18px;color:#2d2d2d;margin-top:6px}
+.hint{position:absolute;left:0;right:0;top:243px;font-size:14px;line-height:20px;color:var(--mute)}
+.demo-notice{margin:10px 12px 0;padding:9px 12px;border:2px solid #b42318;border-radius:10px;background:#fee4e2;color:#b42318;text-align:center;font-size:13px;font-weight:800;letter-spacing:.5px}
+#editBtn:disabled{opacity:.55;cursor:not-allowed;filter:grayscale(1)}
+
+h3{padding-left:16px;font-size:19px;line-height:26px;font-weight:700}
+h3.det{margin:22px 0 10px}
+h3.sum-t{margin:18px 0 10px}
+.row{display:flex;height:55px}
+.ic{display:flex;flex:none;width:55px;align-items:center;justify-content:center;color:var(--ink)}
+.ic svg{width:24px;height:24px;fill:currentColor}
+.tx{flex:1;margin-right:8px;padding-top:11px;border-bottom:1px solid var(--line)}
+.row:last-child .tx{border-bottom:0}
+.tx small{display:block;font-size:13.5px;line-height:15px;color:var(--mute)}
+.tx b{display:block;font-size:16px;line-height:20px;font-weight:400}
+
+.sum,.sup{display:flex;align-items:center;height:54px;margin:0 12px;border-radius:22px;background:var(--card)}
+.sum{justify-content:space-between;padding:0 16px}
+.sum span{font-size:16px;font-weight:700}
+.sum b{font-size:23px;font-weight:700}
+.sup{margin-top:12px;padding-left:15px;gap:16px;font-size:16px}
+.sup svg{width:24px;height:24px;flex:none;fill:currentColor}
+</style>
+</head>
+<body>
+
+<div class="pull-btn-wrapper" id="pullBtnWrapper">
+  <button class="btn-inner" id="editBtn" type="button" disabled aria-disabled="true" title="Редактирование отключено">Изменить данные</button>
+</div>
+
+<header class="top">
+  <svg class="ib l" viewBox="0 0 24 24"><path d="M20 12H4M10.5 5.5 4 12l6.5 6.5"/></svg>
+  <h1>Мои билеты</h1>
+  <p>Указано местное время</p>
+  <svg class="ib r" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+</header>
+
+<main>
+  <section class="card">
+    <div class="demo-notice">ДЕМО · НЕ ЯВЛЯЕТСЯ БИЛЕТОМ</div>
+    <div class="blue edit-target">Автобус 23</div>
+    <div class="panel">
+      <h2>Срок действия билета</h2>
+      <div class="timer">
+        <div class="grp"><div class="pair">
+          <div class="d edit-target" id="m1" inputmode="numeric">0</div>
+          <div class="d edit-target" id="m2" inputmode="numeric">0</div>
+        </div><small>мин</small></div>
+        <div class="sep"><i></i><i></i></div>
+        <div class="grp"><div class="pair">
+          <div class="d edit-target" id="s1" inputmode="numeric">0</div>
+          <div class="d edit-target" id="s2" inputmode="numeric">0</div>
+        </div><small>сек</small></div>
+        <div class="sep"><i></i><i></i></div>
+        <div class="grp"><div class="pair">
+          <!-- Первая ячейка мс всегда 0 и не редактируется, вторая меняется 0-9 -->
+          <div class="d" id="ms1" style="pointer-events:none; user-select:none;">0</div>
+          <div class="d edit-target" id="ms2" inputmode="numeric">0</div>
+        </div><small>мс</small></div>
+      </div>
+      <p class="hint">Демонстрационный экран. Не использовать для проезда.</p>
+    </div>
+  </section>
+
+  <h3 class="det">Детали</h3>
+
+  <div class="row">
+    <div class="ic"><svg viewBox="0 0 24 24"><path d="M6 2.5h6.5v5.2a1.3 1.3 0 0 0 1.3 1.3H19v10.5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-15a2 2 0 0 1 2-2z"/><path d="M14.5 2.8 19 7.5h-3.2a1.3 1.3 0 0 1-1.3-1.3z"/></svg></div>
+    <div class="tx"><small>Серия и номер</small><b class="edit-target">61 321392</b></div>
+  </div>
+  <div class="row">
+    <div class="ic"><svg viewBox="0 0 24 24"><rect x="0.5" y="5.5" width="23" height="13" rx="3"/><text x="12" y="14.6" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-weight="800" font-size="8.5" letter-spacing=".5" style="fill:var(--white)">???</text></svg></div>
+    <div class="tx"><small>Регистрационный номер</small><b class="edit-target">К598СА</b></div>
+  </div>
+  <div class="row">
+    <div class="ic"><svg viewBox="0 0 24 24"><rect x="2" y="4.5" width="20" height="15" rx="3.5"/><rect x="6" y="9" width="12" height="2" rx="1" style="fill:var(--white)"/><rect x="6" y="13" width="12" height="2" rx="1" style="fill:var(--white)"/></svg></div>
+    <div class="tx"><small>Бортовой номер</small><b class="edit-target">№2575</b></div>
+  </div>
+  <div class="row">
+    <div class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.8" fill="none" stroke="currentColor" stroke-width="2.4"/><circle cx="12" cy="12" r="3.2"/><path d="M2.5 10.8h8.2v2.4H2.5zM13.3 10.8h8.2v2.4h-8.2zM10.8 13.3h2.4v8.2h-2.4z"/></svg></div>
+    <div class="tx"><small>Перевозчик</small><b class="edit-target">МУП ПАТП №2</b></div>
+  </div>
+  <div class="row">
+    <div class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.5"/><path d="M12 6.5v6l3.8 2.4" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="stroke:var(--white)"/></svg></div>
+    <div class="tx"><small>Действует до</small><b class="edit-target">23 ноября 2026г. до 00:00</b></div>
+  </div>
+  <div class="row">
+    <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 20V5M3.5 9.5 8 5l4.5 4.5M16 4v15M11.5 14.5 16 19l4.5-4.5"/></svg></div>
+    <div class="tx"><small>Направление</small><b class="edit-target">В одну сторону</b></div>
+  </div>
+  <div class="row">
+    <div class="ic"><svg viewBox="0 0 24 24"><path d="M3.5 5h17A2.5 2.5 0 0 1 23 7.5V10a2 2 0 0 1 0 4v2.5a2.5 2.5 0 0 1-2.5 2.5h-17A2.5 2.5 0 0 1 1 16.5V14a2 2 0 0 1 0-4V7.5A2.5 2.5 0 0 1 3.5 5z"/><path d="M15.5 7.5V9M15.5 11.2v1.6M15.5 15v1.5" fill="none" stroke-width="1.5" stroke-linecap="round" style="stroke:var(--white)"/></svg></div>
+    <div class="tx"><small>Количество билетов</small><b class="edit-target">1</b></div>
+  </div>
+
+  <h3 class="sum-t">Стоимость заказа</h3>
+  <div class="sum"><span>Итого</span><b class="edit-target">46₽</b></div>
+  <div class="sup">
+    <svg viewBox="0 0 24 24"><path d="M4.5 14v-2.5a7.5 7.5 0 0 1 15 0V14" fill="none" stroke="currentColor" stroke-width="2.2"/><rect x="2.5" y="12.5" width="4.5" height="7" rx="2.2"/><rect x="17" y="12.5" width="4.5" height="7" rx="2.2"/><path d="M19.5 19.5c0 1.8-1.6 2.7-4.5 2.7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    Обратиться в поддержку
+  </div>
+</main>
+
+<script>
+// ---------- ТАЙМЕР ----------
+let totalMs  = 0; // Демонстрационный таймер зафиксирован на нуле
+let startTime = performance.now();
+let timerId   = null;
+let isEditing = false;
+
+const el_m1  = document.getElementById('m1');
+const el_m2  = document.getElementById('m2');
+const el_s1  = document.getElementById('s1');
+const el_s2  = document.getElementById('s2');
+const el_ms1 = document.getElementById('ms1');
+const el_ms2 = document.getElementById('ms2');
+
+// ms1 не добавляем в порядок редактирования, так как оно всегда 0
+const digitOrder = [el_m1, el_m2, el_s1, el_s2, el_ms2];
+
+function render(m, s, ms) {
+  if (isEditing) return;
+  const mStr  = String(m ).padStart(2, '0');
+  const sStr  = String(s ).padStart(2, '0');
+
+  el_m1.textContent  = mStr[0];
+  el_m2.textContent  = mStr[1];
+  el_s1.textContent  = sStr[0];
+  el_s2.textContent  = sStr[1];
+  el_ms1.textContent = '0'; // Всегда 0
+  el_ms2.textContent = String(ms); // Меняется от 0 до 9
+}
+
+function updateTimer(now) {
+  const remaining = totalMs - (now - startTime);
+  if (remaining <= 0) { render(0, 0, 0); timerId = null; return; }
+  render(
+    Math.floor(remaining / 60000),
+    Math.floor((remaining % 60000) / 1000),
+    Math.floor((remaining % 1000) / 100) // Десятые доли секунды
+  );
+  timerId = requestAnimationFrame(updateTimer);
+}
+
+// ---------- РЕДАКТИРОВАНИЕ ----------
+const editBtn      = document.getElementById('editBtn');
+const pullWrapper  = document.getElementById('pullBtnWrapper');
+const editTargets  = document.querySelectorAll('.edit-target');
+
+function getDigit(el) {
+  const digits = (el.textContent || '').match(/\d/g);
+  return digits ? digits[digits.length - 1] : '0';
+}
+
+digitOrder.forEach((box, i) => {
+  box.addEventListener('focus', () => {
+    const r = document.createRange();
+    r.selectNodeContents(box);
+    const sel = window.getSelection();
+    sel.removeAllRanges();
+    sel.addRange(r);
+  });
+
+  box.addEventListener('input', () => {
+    const d = (box.textContent || '').replace(/\D/g, '').slice(-1);
+    if (box.textContent !== d) box.textContent = d;
+    if (d && i < digitOrder.length - 1) {
+      digitOrder[i + 1].focus();
+    } else if (d) {
+      box.blur();
+    }
+  });
+
+  box.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') { e.preventDefault(); box.blur(); }
+    if (e.key === 'Backspace' && !(box.textContent || '').replace(/\D/g, '') && i > 0) {
+      e.preventDefault();
+      digitOrder[i - 1].focus();
+    }
+  });
+});
+
+editBtn.addEventListener('click', () => {
+  isEditing = !isEditing;
+
+  if (isEditing) {
+    if (timerId) { cancelAnimationFrame(timerId); timerId = null; }
+    editBtn.textContent = 'Сохранить';
+    editBtn.style.background = 'var(--blue)';
+    editTargets.forEach(el => el.setAttribute('contenteditable', 'true'));
+    requestAnimationFrame(() => el_m1.focus());
+  } else {
+    const newM  = Math.min(99, parseInt(getDigit(el_m1)  + getDigit(el_m2),  10) || 0);
+    const newS  = Math.min(59, parseInt(getDigit(el_s1)  + getDigit(el_s2),  10) || 0);
+    const newMs = Math.min(9,  parseInt(getDigit(el_ms2), 10) || 0);
+
+    totalMs   = newM * 60000 + newS * 1000 + newMs * 100;
+    startTime = performance.now();
+
+    editBtn.textContent = 'Изменить данные';
+    editBtn.style.background = 'var(--ink)';
+
+    if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+    editTargets.forEach(el => el.setAttribute('contenteditable', 'false'));
+
+    render(newM, newS, newMs);
+    if (totalMs > 0) timerId = requestAnimationFrame(updateTimer);
+
+    if (window.scrollY <= 0) hidePull();
+  }
+});
+
+// ---------- PULL-TO-REFRESH ----------
+let startY = 0;
+let isDragging = false;
+
+function showPull() { pullWrapper.classList.add('visible'); }
+function hidePull() { pullWrapper.classList.remove('visible'); pullWrapper.style.top = ''; }
+
+function onStart(e) {
+  if (window.scrollY <= 0 && !isEditing) {
+    isDragging = true;
+    startY = e.type.includes('mouse') ? e.clientY : e.touches[0].clientY;
+    pullWrapper.style.transition = 'none';
+  }
+}
+
+function onMove(e) {
+  if (!isDragging) return;
+  const y  = e.type.includes('mouse') ? e.clientY : e.touches[0].clientY;
+  const dy = y - startY;
+  if (dy > 0) {
+    if (e.cancelable) e.preventDefault();
+    const pull = Math.min(dy * 0.6, 90);
+    pullWrapper.style.top = `${-70 + pull}px`;
+  }
+}
+
+function onEnd() {
+  if (!isDragging) return;
+  isDragging = false;
+  pullWrapper.style.transition = 'top 0.3s cubic-bezier(0.25, 0.1, 0.25, 1)';
+  const top = parseFloat(pullWrapper.style.top);
+  const show = top > -30;
+  pullWrapper.style.top = '';
+  pullWrapper.classList.toggle('visible', show);
+}
+
+document.addEventListener('touchstart', onStart, { passive: true });
+document.addEventListener('touchmove',  onMove,  { passive: false });
+document.addEventListener('touchend',   onEnd);
+document.addEventListener('mousedown',  onStart);
+document.addEventListener('mousemove',  onMove);
+document.addEventListener('mouseup',    onEnd);
+
+window.addEventListener('scroll', () => {
+  if (window.scrollY > 0 && !isEditing) hidePull();
+});
+
+timerId = requestAnimationFrame(updateTimer);
+</script>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(function(){});</script>
+</body>
+</html>
